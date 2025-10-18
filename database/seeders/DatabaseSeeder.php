@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
     private function createBooking(Service $service, string $startTime): void
     {
         $start = Carbon::parse($startTime);
-        $end = $start->copy()->addMinutes($service->duration);
+        $end = $start->copy()->addMinutes($service->duration + 30); // +30 минут
 
         Booking::create([
             'service_id' => $service->id,

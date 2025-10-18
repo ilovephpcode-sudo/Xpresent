@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class ServiceController extends Controller
 {
+    public $durationAddMinuts = 30;
+
     public function index()
     {
         $services = Service::all();
@@ -44,7 +46,7 @@ class ServiceController extends Controller
 
         $service = Service::findOrFail($request->service_id);
         $startTime = Carbon::parse($request->start_time);
-        $endTime = $startTime->copy()->addMinutes($service->duration );
+        $endTime = $startTime->copy()->addMinutes($service->duration + $this->durationAddMinuts );
 
         // Проверка времени (10:00-20:00 по МСК)
         $moscowStart = $startTime->copy()->timezone('Europe/Moscow');
@@ -94,7 +96,7 @@ class ServiceController extends Controller
         for ($hour = $startHour; $hour < $endHour; $hour++) {
             for ($minute = 0; $minute < 60; $minute += $slotDuration) {
                 $slotStart = $date->copy()->setTimezone('Europe/Moscow')->setTime($hour, $minute);
-                $slotEnd = $slotStart->copy()->addMinutes($service->duration );
+                $slotEnd = $slotStart->copy()->addMinutes($service->duration + $this->durationAddMinuts);
 
                 // Проверяем, что слот полностью помещается в рабочий день
                 if ($slotEnd->hour >= 20 && $slotEnd->minute > 0) {
